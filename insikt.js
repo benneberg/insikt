@@ -1,13 +1,20 @@
 (function() {
   'use strict';
 
+  // Not a browser (SSR, Node, workers without a DOM): do nothing instead of throwing on import.
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+  function boot() {
+  // Already running (script included twice, bookmarklet clicked twice): keep the single instance.
+  if (window.insikt && typeof window.insikt.toggle === 'function') return;
+
   // ═══════════════════════════════════════════════════════════════
   // INSIKT v1.2
   // Mobile-first browser debugging / inspection console
   // Zero dependencies
   // ═══════════════════════════════════════════════════════════════
 
-  const VERSION = '1.2.0';
+  const VERSION = '1.2.1';
   const BUFFER_KEY = '__insikt_buffer__';
   const SETTINGS_KEY = '__dc_settings';
   const BODY_DISPLAY_LIMIT = 10 * 1024;
@@ -4290,10 +4297,7 @@
     clear: window.__dcClearAll,
 
     init: () => {
-      /*
-       * Already initialized automatically.
-       * Kept for API compatibility.
-       */
+      // Already running: nothing to do. (After destroy(), window.insikt.init() starts it again.)
     },
 
     destroy: () => {
@@ -4337,8 +4341,12 @@
       delete window.__dcToggleStore;
       delete window.__dcClearAll;
 
-      delete window.insikt;
+      // Keep a minimal stub so window.insikt.init() can start INSIKT again after destroy().
+      window.insikt = { version: VERSION, init: boot };
     }
   };
 
+  } // end boot()
+
+  boot();
 })();

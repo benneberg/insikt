@@ -1,7 +1,8 @@
 # INSIKT
 
 [![npm version](https://img.shields.io/npm/v/insikt.js.svg)](https://www.npmjs.com/package/insikt.js)
-[![Bundle Size](https://img.shields.io/bundlephobia/minzip/insikt.js)](https://bundlephobia.com/package/insikt.js)
+[![npm downloads](https://img.shields.io/npm/dm/insikt.js.svg)](https://www.npmjs.com/package/insikt.js)
+[![CI](https://github.com/benneberg/insikt/actions/workflows/ci.yml/badge.svg)](https://github.com/benneberg/insikt/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Deploy Pages](https://github.com/benneberg/insikt/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/benneberg/insikt/actions/workflows/deploy-pages.yml)
 
@@ -25,7 +26,7 @@ Desktop DevTools are excellent. Mobile debugging is still painful. INSIKT provid
 - **Settings panel** — toggle timestamps, auto-scroll, max entries, font size, and network monitoring
 - **Floating overlay UI** — non-intrusive FAB that stays out of the way until you need it
 - **Bookmarklet support** — inject into any page without modifying source
-- **Zero dependencies** — single file, no build step required for CDN usage
+- **Zero dependencies** — a single file of about 16 kB gzipped, no build step required for CDN usage
 
 ---
 
@@ -55,13 +56,26 @@ import 'insikt.js';
 
 INSIKT auto-initializes on import and exposes `window.insikt` for programmatic control.
 
+Importing it on the server (Next.js, Nuxt, SvelteKit, plain Node) is safe: without a browser it does nothing. You usually only want it in development, so load it conditionally:
+
+```js
+// Only when you ask for it, e.g. https://your-app.test/?debug
+if (new URLSearchParams(location.search).has('debug')) {
+  import('insikt.js');
+}
+```
+
+TypeScript types are included (`window.insikt`).
+
 ---
 
 ### CDN
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/insikt.js/dist/insikt.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/insikt.js@1.2.1/dist/insikt.umd.js"></script>
 ```
+
+Pin the version (as above) instead of using `@latest`, and add an `integrity` attribute: [jsDelivr](https://www.jsdelivr.com/package/npm/insikt.js) shows the SRI hash for every file. That way a future release cannot change what runs on your page.
 
 ---
 
@@ -70,21 +84,33 @@ INSIKT auto-initializes on import and exposes `window.insikt` for programmatic c
 Inject INSIKT into any page without modifying its source. Create a bookmark with this URL:
 
 ```
-javascript:(function(){const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/insikt.js/dist/insikt.umd.js';document.body.appendChild(s);})();
+javascript:(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/insikt.js@1.2.1/dist/insikt.umd.js';document.body.appendChild(s);})();
 ```
+
+Some sites block injected scripts with a Content Security Policy. If nothing happens, that is the reason; use the NPM or CDN install on pages you control.
 
 ---
 
 ## API
 
-INSIKT auto-initializes when loaded. The global `window.insikt` object is available for programmatic control:
+INSIKT auto-initializes when loaded. Loading the script twice is safe: the first instance keeps running. The global `window.insikt` object is available for programmatic control:
 
 ```js
 window.insikt.toggle();   // Show or hide the panel
 window.insikt.clear();    // Clear all captured logs
 window.insikt.destroy();  // Remove INSIKT and restore original console/fetch/XHR
-window.insikt.init();     // Re-initialize after destroy
+window.insikt.init();     // Start again after destroy (no-op while running)
 ```
+
+---
+
+## Security
+
+INSIKT is a debugging tool. It shows cookies, local and session storage, request and response headers and bodies, and it can run JavaScript from its REPL.
+
+- Do not ship it to production for end users. Load it only in development, staging or behind a flag.
+- Anything displayed in the overlay is escaped, but anyone who can open the panel can read what it shows.
+- Pin the CDN version and use an `integrity` attribute (see above).
 
 ---
 
@@ -131,11 +157,11 @@ Output is written to `dist/` as both ES module (`insikt.es.js`) and UMD (`insikt
 ## Roadmap
 
 **v1.2**
-- [ ] `console.table` support
-- [ ] `console.group` / `console.groupCollapsed` support
+- [x] `console.table` support
+- [x] `console.group` / `console.groupCollapsed` support
 - [ ] Improved object inspection for deeply nested structures
-- [ ] Network request and response body capture
-- [ ] Persistent log buffer across page reloads
+- [x] Network request and response body capture
+- [x] Persistent log buffer across page reloads
 
 **v2.0**
 - [ ] WebSocket inspector

@@ -1,33 +1,42 @@
 {
   "name": "insikt.js",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "A mobile-first in-browser developer console and debugging overlay.",
   "license": "MIT",
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "types"
   ],
   "main": "./dist/insikt.umd.js",
   "module": "./dist/insikt.es.js",
   "exports": {
     ".": {
+      "types": "./types/insikt.d.ts",
       "import": "./dist/insikt.es.js",
       "require": "./dist/insikt.umd.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vite build && vitest run",
+    "prepublishOnly": "npm test"
   },
   "keywords": [
-    "mobile",
+    "bookmarklet",
+    "browser",
     "console",
     "debug",
-    "browser",
     "devtools",
+    "eruda",
+    "javascript",
+    "mobile",
+    "mobile-debugging",
     "overlay",
-    "javascript"
+    "vconsole"
   ],
   "repository": {
     "type": "git",
@@ -39,7 +48,16 @@
   },
   "devDependencies": {
     "terser": "^5.0.0",
-    "vite": "^5.0.0"
+    "vite": "^5.0.0",
+    "vitest": "^3.0.0",
+    "jsdom": "^26.0.0"
+  },
+  "author": "Lukas Benneberg",
+  "types": "./types/insikt.d.ts",
+  "unpkg": "./dist/insikt.umd.js",
+  "jsdelivr": "./dist/insikt.umd.js",
+  "sideEffects": true,
+  "engines": {
+    "node": ">=18"
   }
 }
-
